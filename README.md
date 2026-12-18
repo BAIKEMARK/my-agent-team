@@ -179,7 +179,8 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 4. **同步 `leader.md` 的点将台表**。
 5. **新模型的 `variants` 先不写**，让用户跑通后再按服务商文档补。如果角色文件里还留着 `#fast`、`#low`、`#high` 这类后缀，而新模型没有对应的 `variants`，要去掉后缀，否则会报错。
 6. **校验：** 让用户重启 OpenCode，点开模型选择器，应该能看到 `providers` 里配置的所有模型；然后发一句话测试每个角色能不能正常回复。出现 400 或 401，先查接口地址、Key 和 `modelID` 是否对得上。
-7. **提醒用户：** 填过真实 Key 的 `opencode.json` 不要上传或分享。
+7. **用户要用某个 Skill 时：** 按第四节“做法一”，在 `permissions` 的 `deny` 后面追加对应的 `allow`，不要直接删掉整段，除非用户明确接受 Token 增加。
+8. **提醒用户：** 填过真实 Key 的 `opencode.json` 不要上传或分享。
 
 ### 常见问题
 
@@ -190,16 +191,49 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 
 ---
 
-## 四、设计要点
+## 四、Skill 默认关了，想用怎么办
 
-1. **一行配置减少底噪：** `opencode.json` 里的 `skill: deny` 能避免 OpenCode 把本机其他工具的全局技能描述塞进每次请求（作者实测单次输入从 26,012 Token 降到 4,888 Token，实际数值与本机装的技能数量有关）。
+`opencode.json` 顶部有一段 `permissions`，把所有 Skill 都关了。原因是：OpenCode 会扫描本机装过的全局 Skill（`~/.agents/skills`、`~/.claude/skills`、`~/.config/opencode/skills` 等），把它们的描述塞进每次请求。装了上百个的话，每次对话都要白白多花两万多 Token。
+
+想用的话有三种做法，**都只改 `opencode.json` 顶部这一段，改完重启 OpenCode**。
+
+### 做法一：只开你要的几个（推荐）
+在原来那条 `deny` **后面**追加 `allow`，`resource` 填 Skill 的名字（就是 `SKILL.md` 开头 `name:` 那一项，也通常是文件夹名）：
+
+```json
+"permissions": [
+  { "action": "skill", "resource": "*", "effect": "deny" },
+  { "action": "skill", "resource": "pdf", "effect": "allow" },
+  { "action": "skill", "resource": "code-review-*", "effect": "allow" }
+],
+```
+
+- `allow` 必须写在 `deny` 的后面，规则是后写的覆盖先写的，写在前面会被 `deny` 盖掉。
+- `resource` 支持 `*` 通配，上面第二条会放开所有以 `code-review-` 开头的 Skill。
+- 想知道本机有哪些 Skill、叫什么名字：看上面几个文件夹里每个子文件夹的 `SKILL.md`，或者直接问 OpenCode“我本机装了哪些 skill”（需要先放开一个，见做法三）。
+
+### 做法二：全部放开
+把整个 `permissions` 段删掉，或者把 `"effect": "deny"` 改成 `"allow"`。代价是上面说的底噪回来，Skill 越多越费。
+
+### 做法三：只给这个项目放一个自己的 Skill
+把 Skill 文件夹直接放进本项目的 `.opencode/skills/<名字>/SKILL.md`，再按做法一把它的名字加进 `allow`。别人下载你的项目时，这个 Skill 也会跟着走。
+
+### 注意
+- **只有主控 `leader` 能用 Skill。** 顾问、检索员、审阅员的角色文件里单独写了 `skill: deny`，这是故意的：它们是只读的独立顾问，不该被 Skill 带偏。
+- 放开 Skill 后，如果觉得对话变慢变贵，先回头检查放开了几个。
+- 这套 `allow` 写在 `deny` 之后的规则顺序，我只验证了 OpenCode 能正确解析并按这个顺序排好，没有在真实对话里逐个测过每个 Skill 的触发。如果你按做法一加了 `allow` 但 Skill 仍然不出现，先改用做法二确认 Skill 本身能被加载，再回头查名字拼写。
+
+---
+## 五、设计要点
+
+1. **一行配置减少底噪：** `opencode.json` 里的 `skill: deny` 能避免 OpenCode 把本机其他工具的全局技能描述塞进每次请求（作者实测单次输入从 26,012 Token 降到 4,888 Token，实际数值与本机装的技能数量有关）。想用某个 Skill 见第四节。
 2. **大小文件分流：** 小材料直接让顾问读原文，避免转述失真；材料多时，先让低成本的 `researcher` 压成带行号的摘要，再交给旗舰顾问。
 3. **顾问严格只读：** 所有子 Agent 都显式 `deny` 了 `edit / write / bash / task / skill`，只看、不改。
 4. **独立审阅不传讨论过程：** `/review` 只传原始需求和文件路径，避免顾问被前文带偏。
 
 ---
 
-## 五、目录结构
+## 六、目录结构
 
 ```text
 my-agent-team/
