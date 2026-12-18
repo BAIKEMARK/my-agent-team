@@ -15,7 +15,7 @@
 https://opencode.ai/download （Windows / macOS / Linux）。
 
 ### 第 2 步：一句话让 AI 装好并带你配置
-在桌面端打开一个**全英文路径的空文件夹**（中文路径日志容易乱码），把下面这句发给 OpenCode 自带的免费模型：
+先在电脑上新建一个**路径里没有中文的空文件夹**（比如 `D:\my-agent-team`，中文路径日志容易乱码）。打开 OpenCode 桌面端，点输入框左下角的项目目录，选“添加项目”（快捷键 Ctrl+O），切换到刚新建的文件夹。然后把下面这句发给 OpenCode 自带的免费模型：
 
 > 请帮我把 https://github.com/BAIKEMARK/my-agent-team 这个仓库的内容（opencode.json、README.md、.opencode/agents/）下载到当前文件夹，然后阅读 README.md，按里面“给 AI 的引导流程”一步步引导我配置模型、组建我的 AI 团队。
 
