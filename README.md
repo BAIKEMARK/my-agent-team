@@ -27,6 +27,7 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 换成你的服务商给的接口地址和 Key，保存。重启 OpenCode，重新打开这个文件夹。输入框左下角显示 `Leader` 和 `My AI Provider`，就位了。
 
 > ⚠️ 填过真实 Key 的 `opencode.json` 不要发给别人，也不要上传到公开仓库。
+
 ### 模型名要对得上
 `opencode.json` 里每个模型有两个名字：
 
