@@ -2,7 +2,10 @@
 
 在一个对话窗口里，指挥多个不同厂家的模型分工协作：并行各看各的、背靠背碰撞思路、切断前文独立挑错。基于 [OpenCode](https://opencode.ai) 桌面端，不用命令行。
 
-**只要两样东西：** OpenCode 桌面端 + 任意一个兼容 OpenAI 接口的 API Key（单家厂商、聚合平台、公司内部网关都行）。
+**只要两样东西：** OpenCode 桌面端 + 能调用多个模型的 API Key。下面两种情况都支持：
+
+- **情况 A：一个 Key 调多家模型**（聚合平台，如中国移动 MobileAI Token、各类模型聚合平台、公司内部网关）。
+- **情况 B：各家模型分别订阅**（智谱一个 Key、通义一个 Key、DeepSeek 一个 Key……）。
 
 ---
 
@@ -14,25 +17,18 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 ### 第 2 步：让 AI 帮你装好配置
 在桌面端打开一个**全英文路径的空文件夹**，把下面这句发给 OpenCode 自带的免费模型（把 `<仓库地址>` 换成本仓库链接）：
 
-> 请帮我从 `<仓库地址>` 下载 `opencode.json` 和 `.opencode/agents/` 目录到当前文件夹。装完检查文件是否齐全，并告诉我接口地址和 API Key 分别填在哪里。
+> 请帮我从 `<仓库地址>` 下载 `opencode.json`、`README.md` 和 `.opencode/agents/` 目录到当前文件夹。装完检查文件是否齐全。
 
-### 第 3 步：填接口地址和 API Key
-用记事本打开 `opencode.json`，找到这两行：
+### 第 3 步：让 AI 按你的情况配置模型
+把下面这句发给它，并补上你的情况（用的什么平台、有几个 Key、想用哪些模型）：
 
-```json
-"baseURL": "https://你的接口地址/v1",
-"apiKey": "你的 API Key"
-```
+> 请阅读当前文件夹的 `README.md` 第三节“配置指南”，按我的情况帮我配置好 `opencode.json` 和 `.opencode/agents/`。我的情况是：【情况 A 或 B，平台名称，想用的模型】。接口地址、模型名我自己提供或让我去官方文档查，不要编造。
 
-换成你的服务商给的接口地址和 Key，保存。重启 OpenCode，重新打开这个文件夹。输入框左下角显示 `Leader` 和 `My AI Provider`，就位了。
+配好后重启 OpenCode，重新打开这个文件夹。输入框左下角显示 `Leader` 和你的服务商名称，就位了。
 
 > ⚠️ 填过真实 Key 的 `opencode.json` 不要发给别人，也不要上传到公开仓库。
 
-### 模型名要对得上
-`opencode.json` 里每个模型有两个名字：
-
-- 左边的名字（如 `glm-5.4`）是模板内部代号，角色文件通过它引用模型，不用改。
-- `modelID`（如 `ZHIPU/GLM-5.4`）是发给服务商的真实模型名，**必须改成你的服务商文档里的写法**。不同平台对同一个模型的命名可能不一样。
+想自己动手的话，直接看第三节，每一步都有示例。
 
 ---
 
@@ -48,7 +44,7 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 | `advisor-b` 顾问 B | GLM-5.4（轻思考） | 只读 | “叫 glm5.4 看一下” |
 | `reviewer` 审阅员 | GLM-5.4（深度思考） | 只读 | “开深度思考挑挑错” |
 
-**这里的模型只是示例。** 团队按“岗位”分工，不绑死某个模型，下面第三节教你换成自己的。
+团队按“岗位”分工，模型只是示例，可以换成任何你有的模型（见第三节）。
 
 内置命令：
 
@@ -58,82 +54,156 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 
 ---
 
-## 三、换成你自己的模型
+## 三、配置指南（用户和 AI 都按这一节操作）
 
-模型涉及三处，从上往下改：
+### 3.1 先搞清楚：模型是怎么和角色绑起来的
 
-### 1. 在 `opencode.json` 里登记模型
-在 `providers.myai.models` 里加一项（或改现有的）：
-
-```json
-"my-model": {
-  "modelID": "服务商文档里的模型名",
-  "name": "显示名",
-  "capabilities": { "tools": true },
-  "limit": { "context": 128000, "output": 16384 }
-}
-```
-
-- `my-model` 是你起的内部代号，下一步用它引用。
-- `modelID` 必须是服务商文档里的真实模型名。
-
-### 2. 在角色文件里指定谁用它
-`.opencode/agents/` 里每个角色文件开头有一行 `model:`，改成 `myai/内部代号` 就行：
+一共三层，从下往上引用：
 
 ```text
-model: myai/my-model
+① opencode.json 的 providers.<服务商ID>.models.<模型代号>
+        │   服务商ID：你自己起的名字（模板里是 myai）
+        │   模型代号：你自己起的名字（如 glm-5.4）
+        │   modelID：发给服务商的真实模型名（必须照官方文档写）
+        ▼
+② .opencode/agents/<角色>.md 开头的  model: <服务商ID>/<模型代号>[#思考档位]
+        │   例：model: myai/glm-5.4#low
+        ▼
+③ .opencode/agents/leader.md 里的“点将台”表
+           告诉主控：每个角色现在是谁、用户会怎么称呼它
 ```
 
-想让顾问 A 换成别的模型，只改 `advisor-a.md` 这一行。想多加一位顾问，复制 `advisor-a.md`，改文件名和 `model:`。主控的模型在 `opencode.json` 顶部的 `model` 和 `leader.md`；`small_model` 和 `/team` 命令是用来跑后台杂活和点名的，建议绑便宜的快模型。
+- ① 决定“有哪些模型可用、怎么连接”，②决定“哪个角色用哪个模型”，③让主控认得人。
+- 换模型 = 改①的 `modelID`（或新增一项）+ 改②的 `model:` 一行 + 同步③的表。
+- `opencode.json` 顶部的 `model`（主控）和 `small_model`（后台杂活）、`/team` 命令里的 `model`，也是 `<服务商ID>/<模型代号>` 的写法。
+- 末尾的 `#fast`、`#low`、`#high` 是思考档位，对应模型里 `variants` 的 `id`。不同厂家的思考参数不同，换了模型后建议先去掉后缀跑通，再按服务商文档补。
 
-### 3. 同步主控的“点将台”表
-打开 `.opencode/agents/leader.md`，把标着“使用者改这里”的那张表里对应的“当前模型”和“用户可能的叫法”改成你的。主控靠这张表认人，不改的话你说“叫 xx 看一下”它可能派错。
+### 3.2 情况 A：一个 Key 调多家模型
 
-### 接第二家服务商（多家订阅）
-在 `providers` 里和 `myai` 并列再加一个块，换个名字，比如 `vendor2`：
+只需要一个服务商块，所有模型都放在它下面。把 `opencode.json` 里 `providers.myai` 改成：
 
 ```json
-"vendor2": {
-  "name": "第二家服务商",
+"myai": {
+  "name": "我的聚合平台",
   "package": "@ai-sdk/openai-compatible",
   "settings": {
-    "baseURL": "第二家的接口地址",
-    "apiKey": "第二家的 API Key"
+    "baseURL": "https://moma.cmecloud.cn/cmt/v1",
+    "apiKey": "sk-你的真实Key"
   },
   "models": {
-    "some-model": { "modelID": "第二家文档里的模型名", "capabilities": { "tools": true }, "limit": { "context": 128000, "output": 16384 } }
+    "glm-5.4": { "modelID": "ZHIPU/GLM-5.4", "capabilities": { "tools": true }, "limit": { "context": 128000, "output": 16384 } },
+    "qwen4-max": { "modelID": "Qwen/Qwen4-Max", "capabilities": { "tools": true }, "limit": { "context": 128000, "output": 16384 } },
+    "minimax-m4": { "modelID": "MiniMax/MiniMax-M4", "capabilities": { "tools": true }, "limit": { "context": 128000, "output": 16384 } },
+    "deepseek-v4.1-flash": { "modelID": "DeepSeek-V4.1-Flash", "capabilities": { "tools": true }, "limit": { "context": 128000, "output": 8192 } }
   }
 }
 ```
 
-然后把想用它的角色文件里的 `model:` 改成 `vendor2/some-model`。每个角色可以单独指定来源，同一支团队里可以混用多家。
+要点：
 
-### 注意
-- **思考档位。** 默认示例里写了 `#fast`、`#low`、`#high` 这样的后缀，对应 `opencode.json` 里 `variants` 的 `id`。不同厂家的思考参数不同，换了模型后，先把后缀去掉（`model: myai/my-model`）跑通，再照服务商文档补 `variants`。
-- `reasoning_effort`、`enable_thinking` 这类参数乱传可能报 400，例如 GLM 不接受 `enable_thinking: false`。
-- 只读顾问可以多挂几个，但别让多个模型同时写文件。
+- 示例用的是中国移动 MobileAI Token（MoMA）的接口地址。换别的聚合平台，改 `baseURL` 和 `modelID` 即可，**接口地址和模型名以该平台文档为准**。
+- 同一个平台里不同模型的 `modelID` 命名往往不统一（有的带厂商前缀，有的不带），请从平台的模型列表里逐个复制。
+- 角色文件的 `model:` 全部以 `myai/` 开头，不用改前缀，只改后面的模型代号。
+
+### 3.3 情况 B：各家模型分别订阅
+
+每家一个服务商块，各自一个 Key、一个接口地址，并列写在 `providers` 里：
+
+```json
+"providers": {
+  "zhipu": {
+    "name": "智谱",
+    "package": "@ai-sdk/openai-compatible",
+    "settings": {
+      "baseURL": "https://open.bigmodel.cn/api/paas/v4",
+      "apiKey": "智谱的 Key"
+    },
+    "models": {
+      "glm-5.4": { "modelID": "智谱文档里的模型名", "capabilities": { "tools": true }, "limit": { "context": 128000, "output": 16384 } }
+    }
+  },
+  "qwen": {
+    "name": "通义千问",
+    "package": "@ai-sdk/openai-compatible",
+    "settings": {
+      "baseURL": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "apiKey": "通义的 Key"
+    },
+    "models": {
+      "qwen4-max": { "modelID": "通义文档里的模型名", "capabilities": { "tools": true }, "limit": { "context": 128000, "output": 16384 } }
+    }
+  },
+  "deepseek": {
+    "name": "DeepSeek",
+    "package": "@ai-sdk/openai-compatible",
+    "settings": {
+      "baseURL": "https://api.deepseek.com/v1",
+      "apiKey": "DeepSeek 的 Key"
+    },
+    "models": {
+      "deepseek-flash": { "modelID": "DeepSeek 文档里的模型名", "capabilities": { "tools": true }, "limit": { "context": 128000, "output": 8192 } }
+    }
+  }
+}
+```
+
+接着，把每个角色文件的 `model:` 前缀改成对应服务商：
+
+| 角色文件 | 改成 |
+|---|---|
+| `advisor-a.md` | `model: qwen/qwen4-max` |
+| `advisor-b.md` | `model: zhipu/glm-5.4` |
+| `reviewer.md` | `model: zhipu/glm-5.4` |
+| `researcher.md` | `model: deepseek/deepseek-flash` |
+| `leader.md` 和 `opencode.json` 顶部的 `model` | 选一个你想当主控的，如 `zhipu/glm-5.4` |
+| `opencode.json` 顶部的 `small_model`、`/team` 命令里的 `model` | 选一个便宜的快模型，如 `deepseek/deepseek-flash` |
+
+要点：
+
+- 示例里的接口地址是写作时的常见地址，**请以各家官方文档为准**，并且只填你确实订阅了的厂家。
+- 每个角色可以单独指定来源，所以同一支团队里可以随意混用多家。
+- 删掉用不到的服务商块即可，没订阅的不要留着占位。
+
+### 3.4 最后一步：同步主控的“点将台”表
+
+打开 `.opencode/agents/leader.md`，把“使用者改这里”那张表里每个角色的“当前模型”和“用户可能的叫法”改成你实际配置的。主控靠这张表认人。不改不会报错，但你说“叫 xx 看一下”时可能派错人。
+
+### 3.5 给 AI 的操作清单（正在帮用户配置的 AI，请按这个做）
+
+1. **先问清楚三件事**，不要猜：
+   - 用户是情况 A（一个 Key 多家模型）还是情况 B（多家分别订阅）？
+   - 每个服务商的接口地址（`baseURL`）是什么？让用户提供或去官方文档查，**不要编造**。
+   - 每个角色想用哪个模型？每个模型在该服务商文档里的真实名称（`modelID`）是什么？
+2. **按 3.2 或 3.3 改 `opencode.json`：** 重写 `providers` 部分，必要时改顶部的 `model`、`small_model` 和 `commands.team.model`。API Key 只写进 `opencode.json` 里用户指定的位置，**不要在对话里复述 Key**。
+3. **逐个改 `.opencode/agents/*.md` 的 `model:` 行**，前缀必须和 `providers` 里的服务商 ID 一致，后面的模型代号必须和 `models` 里的键一致。
+4. **同步 `leader.md` 的点将台表**。
+5. **新模型的 `variants` 先不写**，让用户跑通后再按服务商文档补。如果角色文件里还留着 `#fast`、`#low`、`#high` 这类后缀，而新模型没有对应的 `variants`，要去掉后缀，否则会报错。
+6. **校验：** 让用户重启 OpenCode，点开模型选择器，应该能看到 `providers` 里配置的所有模型；然后发一句话测试每个角色能不能正常回复。出现 400 或 401，先查接口地址、Key 和 `modelID` 是否对得上。
+7. **提醒用户：** 填过真实 Key 的 `opencode.json` 不要上传或分享。
+
+### 常见问题
+
+- **报 400：** 多半是思考参数不被该模型接受（例如 GLM 不接受 `enable_thinking: false`）。去掉角色文件 `model:` 里的 `#` 后缀再试。
+- **报 401：** Key 填错，或 Key 和接口地址不是同一家的。
+- **模型选择器里看不到模型：** 检查 `opencode.json` 的 JSON 格式（逗号、引号、括号是否成对），以及是否已重启。
+- **说“叫 xx 看一下”，主控没反应或派错人：** 没同步 3.4 的点将台表。
 
 ---
+
 ## 四、设计要点
 
-1. **一行配置减少底噪**：`opencode.json` 里的 `skill: deny` 能避免 OpenCode 把本机其他工具的全局技能描述塞进每次请求（作者实测单次输入从 26,012 Token 降到 4,888 Token，实际数值与本机装的技能数量有关）。
-2. **大小文件分流**：小材料直接让顾问读原文，避免转述失真；材料多时，先让低成本的 `researcher` 压成带行号的摘要，再交给旗舰顾问。
-3. **顾问严格只读**：所有子 Agent 都显式 `deny` 了 `edit / write / bash / task / skill`，只看、不改。
-4. **独立审阅不传讨论过程**：`/review` 只传原始需求和文件路径，避免顾问被前文带偏。
+1. **一行配置减少底噪：** `opencode.json` 里的 `skill: deny` 能避免 OpenCode 把本机其他工具的全局技能描述塞进每次请求（作者实测单次输入从 26,012 Token 降到 4,888 Token，实际数值与本机装的技能数量有关）。
+2. **大小文件分流：** 小材料直接让顾问读原文，避免转述失真；材料多时，先让低成本的 `researcher` 压成带行号的摘要，再交给旗舰顾问。
+3. **顾问严格只读：** 所有子 Agent 都显式 `deny` 了 `edit / write / bash / task / skill`，只看、不改。
+4. **独立审阅不传讨论过程：** `/review` 只传原始需求和文件路径，避免顾问被前文带偏。
 
 ---
 
-## 五、示例：作者自己的配置
-
-作者用的是中国移动 MobileAI Token（MoMA）这类聚合入口：一个账户、一个 Key 调多家模型。模板里 `modelID` 的默认写法就是按这个入口的命名。如果你用的是同类入口，接口地址和模型名以对应平台文档为准。其他服务商同理，换 `baseURL`、`modelID` 即可。
-
----
-
-## 六、目录结构
+## 五、目录结构
 
 ```text
 my-agent-team/
-├── opencode.json            # 接口地址、API Key、模型、思考档位、快捷命令（填写入口）
+├── opencode.json            # 服务商、接口地址、API Key、模型、思考档位、快捷命令（填写入口）
 ├── README.md
 ├── materials/               # 示例材料（简历和 JD），可删
 └── .opencode/agents/
