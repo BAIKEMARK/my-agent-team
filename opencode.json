@@ -34,7 +34,7 @@
       "package": "@ai-sdk/openai-compatible",
       "settings": {
         "baseURL": "https://你的接口地址/v1",
-        "apiKey": "{file:api_key.txt}"
+        "apiKey": "你的 API Key"
       },
       "models": {
         "minimax-m4": {

@@ -14,16 +14,19 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 ### 第 2 步：让 AI 帮你装好配置
 在桌面端打开一个**全英文路径的空文件夹**，把下面这句发给 OpenCode 自带的免费模型（把 `<仓库地址>` 换成本仓库链接）：
 
-> 请帮我从 `<仓库地址>` 下载 `opencode.json`、`.opencode/agents/` 目录和 `api_key.example.txt` 到当前文件夹。装完检查文件是否齐全，并告诉我接口地址和 API Key 分别填在哪里。
+> 请帮我从 `<仓库地址>` 下载 `opencode.json` 和 `.opencode/agents/` 目录到当前文件夹。装完检查文件是否齐全，并告诉我接口地址和 API Key 分别填在哪里。
 
 ### 第 3 步：填接口地址和 API Key
-1. 用记事本打开 `opencode.json`，找到 `providers.myai.settings.baseURL`，把 `https://你的接口地址/v1` 换成你的服务商给的接口地址。
-2. 把 `api_key.example.txt` 复制一份，改名为 `api_key.txt`，里面只放你的 API Key，保存。
-3. 重启 OpenCode，重新打开这个文件夹。输入框左下角显示 `Leader` 和 `My AI Provider`，就位了。
+用记事本打开 `opencode.json`，找到这两行：
 
-> `api_key.txt` 已写入 `.gitignore`，不会被提交。但不要把它发给别人。
-> 本模板不读取 `.env` 文件。实测 OpenCode 不会自动加载项目里的 `.env`，所以密钥统一放 `api_key.txt`。
+```json
+"baseURL": "https://你的接口地址/v1",
+"apiKey": "你的 API Key"
+```
 
+换成你的服务商给的接口地址和 Key，保存。重启 OpenCode，重新打开这个文件夹。输入框左下角显示 `Leader` 和 `My AI Provider`，就位了。
+
+> ⚠️ 填过真实 Key 的 `opencode.json` 不要发给别人，也不要上传到公开仓库。
 ### 模型名要对得上
 `opencode.json` 里每个模型有两个名字：
 
@@ -77,7 +80,7 @@ https://opencode.ai/download （Windows / macOS / Linux）。
   "package": "@ai-sdk/openai-compatible",
   "settings": {
     "baseURL": "第二家的接口地址",
-    "apiKey": "{file:api_key_vendor2.txt}"
+    "apiKey": "第二家的 API Key"
   },
   "models": {
     "some-model": { "modelID": "第二家文档里的模型名", "capabilities": { "tools": true }, "limit": { "context": 128000, "output": 16384 } }
@@ -87,9 +90,8 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 
 接着：
 
-1. 新建 `api_key_vendor2.txt`，放第二家的 Key，并在 `.gitignore` 里加一行 `api_key_*.txt`。
-2. 把想换到第二家的角色文件开头 `model: myai/xxx` 改成 `model: vendor2/some-model`。每个角色都可以单独指定来源，所以同一支团队里可以混用多家。
-3. 想让主控也换，改 `opencode.json` 顶部的 `model` 和 `small_model`，以及 `leader.md`、`/team` 命令里的 `model`。
+1. 把想换到第二家的角色文件开头 `model: myai/xxx` 改成 `model: vendor2/some-model`。每个角色都可以单独指定来源，所以同一支团队里可以混用多家。
+2. 想让主控也换，改 `opencode.json` 顶部的 `model` 和 `small_model`，以及 `leader.md`、`/team` 命令里的 `model`。
 
 ### 注意
 - 思考档位（`variants` 里的 `body`）每家参数不同。新加的模型先不写 `variants`，跑通后再照服务商文档补。
@@ -117,8 +119,7 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 
 ```text
 my-agent-team/
-├── opencode.json            # 服务商、模型、思考档位、快捷命令
-├── api_key.example.txt      # 复制为 api_key.txt 后填入真实 Key（不会被提交）
+├── opencode.json            # 接口地址、API Key、模型、思考档位、快捷命令（填写入口）
 ├── .gitignore
 ├── README.md
 └── .opencode/agents/
