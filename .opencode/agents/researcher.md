@@ -1,5 +1,5 @@
 ---
-description: 只读资料检索员（DeepSeek-V4.1-Flash · 低成本）：在隔离上下文中啃大量本地文件，只返回带行号出处的精炼证据包
+description: 只读资料检索员（建议绑低成本快模型）：在隔离上下文中啃大量本地文件，只返回带行号出处的精炼证据包
 mode: subagent
 model: myai/deepseek-v4.1-flash
 color: "#0EA5E9"

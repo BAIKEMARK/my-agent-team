@@ -1,8 +1,8 @@
 ---
-description: GLM-5.4 深度审阅版（reasoning_effort=high · 中性只读）：交付前“叫 glm5.4 开深度思考好好挑挑错”时调用
+description: 顾问 A（只读，日常快速征求第二意见）：独立上下文给判断、挑风险。想换模型只改下面 model 这一行
 mode: subagent
-model: myai/glm-5.4#high
-color: "#D97706"
+model: myai/qwen4-max#fast
+color: "#F59E0B"
 steps: 8
 permissions:
   - action: edit

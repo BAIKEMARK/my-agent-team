@@ -15,17 +15,17 @@
       "description": "查看当前点将台：列出所有可点名模型、思考档位、成本星级与大白话示例",
       "agent": "leader",
       "model": "myai/deepseek-v4.1-flash",
-      "template": "请直接用简洁清晰的中文 Markdown 表格列出当前可调度的多模型团队“点将台名单”（包括主控 leader、低成本检索员 researcher、qwen4/qwen4-think、glm54/glm54-deep、minimax，标注模型、思考模式、相对成本星级，并给出 4 句最常用的大白话点名示例，如“叫 glm5.4 看一下”“让 glm5.4 开深度思考挑挑错”“问问 qwen4 和 glm5.4 各自怎么看”）。不要调用任何工具，直接回复。"
+      "template": "请直接用简洁清晰的中文 Markdown 表格列出当前可调度的多模型团队“点将台名单”（包括主控 leader、检索员 researcher、顾问 advisor-a、顾问 advisor-b、审阅员 reviewer，标注每个角色当前绑定的模型、思考档位、相对成本星级，并给出 4 句最常用的大白话点名示例）。名单以你系统提示里的点将台表格为准。不要调用任何工具，直接回复。"
     },
     "pk": {
-      "description": "同题背靠背碰撞：让 qwen4 和 glm54 互相看不见各自给思路，主控汇总共识与分歧",
+      "description": "同题背靠背碰撞：让 advisor-a 和 advisor-b 互相看不见各自给思路，主控汇总共识与分歧",
       "agent": "leader",
-      "template": "针对以下问题，在你自己表态之前，同时并行派发给 qwen4 和 glm54（如涉及复杂推理可改派 qwen4-think 和 glm54-deep），让它们在隔离上下文中各自独立给出判断与风险，收齐后按【各模型共识】【核心分歧】【待核实风险】向我汇报，不要投票抹平分歧：\n\n$ARGUMENTS"
+      "template": "针对以下问题，在你自己表态之前，同时并行派发给 advisor-a 和 advisor-b，让它们在隔离上下文中各自独立给出判断与风险，收齐后按【各模型共识】【核心分歧】【待核实风险】向我汇报，不要投票抹平分歧：\n\n$ARGUMENTS"
     },
     "review": {
-      "description": "独立深度审阅：屏蔽前文讨论，派 glm54-deep 对照原始需求专挑硬伤",
+      "description": "独立深度审阅：屏蔽前文讨论，派 reviewer 对照原始需求专挑硬伤",
       "agent": "leader",
-      "template": "请派 glm54-deep 对以下目标做一次独立深度审阅（只传递原始需求和相关文件路径，绝不传递前面讨论过程），按高/中/低列出硬伤并核实后向我汇报：\n\n$ARGUMENTS"
+      "template": "请派 reviewer 对以下目标做一次独立深度审阅（只传递原始需求和相关文件路径，绝不传递前面讨论过程），按高/中/低列出硬伤并核实后向我汇报：\n\n$ARGUMENTS"
     }
   },
   "providers": {

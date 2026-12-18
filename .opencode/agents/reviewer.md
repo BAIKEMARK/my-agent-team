@@ -1,8 +1,8 @@
 ---
-description: Qwen4-Max 轻快版（关思考 · 0.93s级 · 中性只读）：日常随口“问问 qwen4 怎么看”时调用
+description: 审阅员（只读，用更强的思考档位）：交付前对照原始需求挑硬伤。想换模型只改下面 model 这一行
 mode: subagent
-model: myai/qwen4-max#fast
-color: "#8B5CF6"
+model: myai/glm-5.4#high
+color: "#D97706"
 steps: 8
 permissions:
   - action: edit

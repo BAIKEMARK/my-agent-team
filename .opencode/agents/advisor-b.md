@@ -1,8 +1,8 @@
 ---
-description: GLM-5.4 轻快版（reasoning_effort=low · 中性只读）：日常随口“叫 glm5.4 看一下”时调用
+description: 顾问 B（只读，与顾问 A 不同厂家的第二意见）：独立上下文给判断、挑风险。想换模型只改下面 model 这一行
 mode: subagent
 model: myai/glm-5.4#low
-color: "#F59E0B"
+color: "#10B981"
 steps: 8
 permissions:
   - action: edit

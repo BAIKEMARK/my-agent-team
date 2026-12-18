@@ -40,26 +40,30 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 
 平时只和主控 `leader` 对话。输入 `/team` 看名单，或者直接说大白话：
 
-| 角色 | 默认绑定 | 权限 | 怎么叫它 |
+| 角色 | 默认绑定（示例） | 权限 | 怎么叫它 |
 |---|---|---|---|
 | `leader` 主控 | MiniMax-M4 | 可读写，调度并落盘 | 直接对话 |
 | `researcher` 检索员 | DeepSeek-V4.1-Flash | 只读 | “把这堆资料先读一遍整理出重点” |
-| `qwen4` / `qwen4-think` | Qwen4-Max（关思考 / 开思考） | 只读 | “问问 qwen4 怎么看” |
-| `glm54` / `glm54-deep` | GLM-5.4（`low` / `high`） | 只读 | “叫 glm5.4 看一下” / “开深度思考挑挑错” |
-| `minimax` | MiniMax-M4 | 只读 | “叫 MiniMax 看一下” |
+| `advisor-a` 顾问 A | Qwen4-Max（关思考） | 只读 | “问问 qwen4 怎么看” |
+| `advisor-b` 顾问 B | GLM-5.4（轻思考） | 只读 | “叫 glm5.4 看一下” |
+| `reviewer` 审阅员 | GLM-5.4（深度思考） | 只读 | “开深度思考挑挑错” |
+
+**这里的模型只是示例。** 团队按“岗位”分工，不绑死某个模型，下面第三节教你换成自己的。
 
 内置命令：
 
 - `/team`：列出当前团队名单和用法。
-- `/pk <问题>`：主控表态前，并行让 `qwen4` 和 `glm54` 各自独立思考，汇总【共识】【分歧】【待核实风险】。
-- `/review <文件或要求>`：切断前文讨论，让 `glm54-deep` 对照原始需求专挑硬伤。
+- `/pk <问题>`：主控表态前，并行让 `advisor-a` 和 `advisor-b` 各自独立思考，汇总【共识】【分歧】【待核实风险】。
+- `/review <文件或要求>`：切断前文讨论，让 `reviewer` 对照原始需求专挑硬伤。
 
 ---
 
-## 三、加自己的模型、接多家服务商
+## 三、换成你自己的模型
 
-### 加一个新模型（同一服务商）
-在 `opencode.json` 的 `providers.myai.models` 里加一项：
+模型涉及三处，从上往下改：
+
+### 1. 在 `opencode.json` 里登记模型
+在 `providers.myai.models` 里加一项（或改现有的）：
 
 ```json
 "my-model": {
@@ -70,7 +74,20 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 }
 ```
 
-然后在 `.opencode/agents/` 里复制一个顾问文件（比如 `glm54.md`），改文件名和开头的 `model: myai/my-model`，就能点名了。
+- `my-model` 是你起的内部代号，下一步用它引用。
+- `modelID` 必须是服务商文档里的真实模型名。
+
+### 2. 在角色文件里指定谁用它
+`.opencode/agents/` 里每个角色文件开头有一行 `model:`，改成 `myai/内部代号` 就行：
+
+```text
+model: myai/my-model
+```
+
+想让顾问 A 换成别的模型，只改 `advisor-a.md` 这一行。想多加一位顾问，复制 `advisor-a.md`，改文件名和 `model:`。主控的模型在 `opencode.json` 顶部的 `model` 和 `leader.md`；`small_model` 和 `/team` 命令是用来跑后台杂活和点名的，建议绑便宜的快模型。
+
+### 3. 同步主控的“点将台”表
+打开 `.opencode/agents/leader.md`，把标着“使用者改这里”的那张表里对应的“当前模型”和“用户可能的叫法”改成你的。主控靠这张表认人，不改的话你说“叫 xx 看一下”它可能派错。
 
 ### 接第二家服务商（多家订阅）
 在 `providers` 里和 `myai` 并列再加一个块，换个名字，比如 `vendor2`：
@@ -89,18 +106,14 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 }
 ```
 
-接着：
-
-1. 把想换到第二家的角色文件开头 `model: myai/xxx` 改成 `model: vendor2/some-model`。每个角色都可以单独指定来源，所以同一支团队里可以混用多家。
-2. 想让主控也换，改 `opencode.json` 顶部的 `model` 和 `small_model`，以及 `leader.md`、`/team` 命令里的 `model`。
+然后把想用它的角色文件里的 `model:` 改成 `vendor2/some-model`。每个角色可以单独指定来源，同一支团队里可以混用多家。
 
 ### 注意
-- 思考档位（`variants` 里的 `body`）每家参数不同。新加的模型先不写 `variants`，跑通后再照服务商文档补。
+- **思考档位。** 默认示例里写了 `#fast`、`#low`、`#high` 这样的后缀，对应 `opencode.json` 里 `variants` 的 `id`。不同厂家的思考参数不同，换了模型后，先把后缀去掉（`model: myai/my-model`）跑通，再照服务商文档补 `variants`。
 - `reasoning_effort`、`enable_thinking` 这类参数乱传可能报 400，例如 GLM 不接受 `enable_thinking: false`。
 - 只读顾问可以多挂几个，但别让多个模型同时写文件。
 
 ---
-
 ## 四、设计要点
 
 1. **一行配置减少底噪**：`opencode.json` 里的 `skill: deny` 能避免 OpenCode 把本机其他工具的全局技能描述塞进每次请求（作者实测单次输入从 26,012 Token 降到 4,888 Token，实际数值与本机装的技能数量有关）。
@@ -121,12 +134,12 @@ https://opencode.ai/download （Windows / macOS / Linux）。
 ```text
 my-agent-team/
 ├── opencode.json            # 接口地址、API Key、模型、思考档位、快捷命令（填写入口）
-├── .gitignore
 ├── README.md
+├── materials/               # 示例材料（简历和 JD），可删
 └── .opencode/agents/
-    ├── leader.md            # 主控
+    ├── leader.md            # 主控（含点将台表，换模型要同步改）
     ├── researcher.md        # 检索员
-    ├── qwen4.md / qwen4-think.md
-    ├── glm54.md / glm54-deep.md
-    └── minimax.md
+    ├── advisor-a.md         # 顾问 A
+    ├── advisor-b.md         # 顾问 B
+    └── reviewer.md          # 审阅员
 ```
